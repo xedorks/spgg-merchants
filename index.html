@@ -2,6 +2,7 @@
 <html lang="en-SG">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SPGG Merchant Partner Tracker</title>
 <meta name="claude:search" content="A simple shared tracker for merchant partners and their agreements. Each partner is a voucher-style card with a countdown to agreement expiry, a status stamp and buttons to draft an email or WhatsApp message. Partner records keep the agreement terms, signed PDF and renewal history, with alerts six weeks before expiry. Also called a partnership tracker, contract renewal board or vendor agreement log.">
@@ -523,6 +524,7 @@ const NOCLAUDE=!window.claude;
 let SB=null;
 const fileHref=id=>NOCLAUDE?'#file:'+encodeURIComponent(id):'/_blob/'+encodeURIComponent(id);
 if(NOCLAUDE){
+  const SB_OPEN=true; // true = no sign-in (owner's choice, 16 Dec 2026). Set false to require team sign-in again.
   const SB_URL='https://kysqolaujlgyetrmujld.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt5c3FvbGF1amxneWV0cm11amxkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczOTcxNDgsImV4cCI6MjExMjk3MzE0OH0.t5Olr_NWCbNFFVhxSAojLT190cRZEo3h1yFOLaupjbU';
   const loadSB=()=>new Promise((res,rej)=>{if(window.supabase)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';s.onload=()=>res();s.onerror=()=>rej(new Error('Couldn’t load the sign-in library.'));document.head.appendChild(s)});
   let signup=false;
@@ -545,6 +547,7 @@ if(NOCLAUDE){
   const sbReady=(async()=>{
     await loadSB();
     SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+    if(SB_OPEN){L('login').hidden=true;L('signOut').hidden=true;return makeDb()}
     let {data:{session}}=await SB.auth.getSession();
     if(!session){showLogin();session=await new Promise(res=>{const {data:{subscription}}=SB.auth.onAuthStateChange((ev,s)=>{if(s){subscription.unsubscribe();res(s)}})})}
     const {data:ok,error}=await SB.rpc('is_member');
