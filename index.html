@@ -239,6 +239,22 @@ label.fl{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:6
 .df{display:flex;gap:10px;flex-wrap:wrap;padding:14px 20px 20px;border-top:1.5px solid var(--line);position:sticky;bottom:0;background:var(--card)}
 .df .sp{flex:1}
 .del{color:var(--red)}
+#prIx[hidden]{display:none}
+.prs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.prc{font-size:13px;padding:3px 10px;border-radius:999px;border:1.5px dashed var(--line);color:var(--mute)}.prc.on{border:1.5px solid var(--redbg);background:var(--pink);color:var(--red);font-weight:600}
+.prg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:760px){.prg{grid-template-columns:1fr}}
+.prL .tabs{flex-wrap:wrap}.prL .tabs button{flex:1 1 40%;font-size:14px}
+#prCh{flex-wrap:wrap}#prCh button{flex:1 1 18%;font-size:14px;min-width:110px}
+.cvw{background:var(--soft);border-radius:14px;padding:12px;margin-top:10px}
+.cvw canvas{display:block;margin:0 auto;max-width:100%;max-height:min(58vh,560px);width:auto;height:auto;box-shadow:0 6px 18px -8px rgb(0 0 0/.35);border-radius:4px}
+.prR h3,.prh{margin:0 0 10px;font-size:18px}.prh{margin-top:20px}
+.chkl{display:flex;flex-direction:column;gap:8px}
+.chkr{display:grid;grid-template-columns:minmax(0,1.2fr) 150px minmax(0,1.3fr);gap:8px;align-items:center;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px}
+.chkr.on{border-color:var(--redbg);background:var(--pink)}
+.chkr label{display:flex;gap:10px;align-items:center;font-weight:600;min-height:40px;cursor:pointer}
+.chkr input[type=checkbox]{width:20px;height:20px;accent-color:#bc2025;flex:none}
+.chkr input[type=date],.chkr input[type=url]{min-height:40px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);padding:6px 8px;font-size:15px;color:var(--ink);width:100%}
+@media(max-width:600px){.chkr{grid-template-columns:1fr 1fr}.chkr label{grid-column:1/-1}}
 #selBtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pick{position:absolute;top:8px;left:8px;z-index:2;width:28px;height:28px;display:grid;place-items:center;background:var(--card);border-radius:8px;box-shadow:0 1px 4px rgb(0 0 0/.25)}
 .pick input,.tbl td.pk input{width:18px;height:18px;accent-color:#bc2025;pointer-events:none}
@@ -331,6 +347,7 @@ details.two .f{margin-top:10px}
         <div class="fl"><label for="catSel">Category</label><span class="catrow"><select name="category" id="catSel"></select><button type="button" class="btn sm" id="catMgr">Edit list</button></span></div>
         <label class="fl">Office no.<input name="officePhone" type="tel" placeholder="e.g. 6123 4567" maxlength="20"></label>
         <label class="fl w"><span>Public email <small style="font-weight:500">(general inbox)</small></span><input name="publicEmail" type="email" placeholder="e.g. hello@merchant.com" maxlength="100"></label>
+        <label class="fl w">Address<textarea name="address" maxlength="400" style="min-height:64px" placeholder="e.g. 176 Orchard Road, #01-K2, Singapore 238843 (one outlet per line)"></textarea></label>
         <label class="fl">Contact person<input name="contact" maxlength="60"></label>
         <label class="fl"><span>Contact no. <small style="font-weight:500">(for WhatsApp)</small></span><input name="phone" type="tel" placeholder="e.g. 9123 4567" maxlength="20"></label>
         <label class="fl w">Contact's email<input name="email" type="email" maxlength="100"></label>
@@ -451,6 +468,39 @@ details.two .f{margin-top:10px}
       <p class="hint" style="margin:12px 0 6px">Or copy the Merchants table and paste it into any sheet:</p>
       <div class="exr"><button type="button" class="btn" id="exCopy">Copy Merchants table</button><a class="btn" href="https://sheets.new" target="_blank" rel="noopener">Open a new Google Sheet</a></div>
     </div>
+  </div>
+</dialog>
+<dialog id="pr" style="width:min(960px,calc(100vw - 24px))">
+  <div class="dh"><h2 id="prT">Promotion kit</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+  <div class="db">
+    <div class="prg">
+      <div class="prL">
+        <div class="tabs" id="prFmt"><button type="button" data-fmt="post" aria-pressed="true">Instagram post</button><button type="button" data-fmt="story" aria-pressed="false">Story</button><button type="button" data-fmt="a4" aria-pressed="false">A4 notice</button><button type="button" data-fmt="edm" aria-pressed="false">EDM banner</button></div>
+        <div class="cvw"><canvas id="prC" width="1080" height="1080" aria-label="Artwork preview"></canvas></div>
+        <div class="exr"><button type="button" class="btn pri" id="prDl">Download image</button></div>
+        <p class="exs" id="prDs" aria-live="polite"></p>
+      </div>
+      <div class="prR">
+        <h3>Artwork text</h3>
+        <div class="f">
+          <label class="fl w">Headline<input id="prH" maxlength="40"></label>
+          <label class="fl w">Merchant<input id="prN" maxlength="80"></label>
+          <label class="fl w">Offer<textarea id="prO" maxlength="200" style="min-height:70px"></textarea></label>
+          <label class="fl w">How to redeem<textarea id="prR" maxlength="200" style="min-height:60px"></textarea></label>
+          <label class="fl w">Where<textarea id="prA" maxlength="200" style="min-height:52px"></textarea></label>
+          <label class="fl">Valid till<input id="prV" maxlength="40"></label>
+          <label class="fl">Colour<select id="prK"><option value="red">SPGG red</option><option value="gold">Gold</option><option value="dark">Dark</option></select></label>
+          <label class="fl w">Footer<input id="prF" maxlength="80"></label>
+          <div class="w file"><span id="prIn">Merchant logo or photo (optional)</span><span style="flex:1"></span><label class="btn" style="cursor:pointer">Choose image<input type="file" accept="image/png,image/jpeg,image/webp" id="prI" hidden></label><button type="button" class="btn" id="prIx" hidden>Remove</button></div>
+        </div>
+      </div>
+    </div>
+    <h3 class="prh">Captions</h3>
+    <div class="tabs" id="prCh"><button type="button" data-cap="ig" aria-pressed="true">Instagram</button><button type="button" data-cap="fb" aria-pressed="false">Facebook</button><button type="button" data-cap="tg" aria-pressed="false">Telegram / WhatsApp</button><button type="button" data-cap="edm" aria-pressed="false">EDM</button><button type="button" data-cap="hc" aria-pressed="false">Hardcopy</button></div>
+    <textarea id="prCap" style="width:100%;min-height:200px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:10px 12px;font-size:15px;color:var(--ink)" aria-label="Caption"></textarea>
+    <div class="exr"><button type="button" class="btn" id="prCopy">Copy caption</button><span class="hint" style="margin:0;align-self:center">Edit freely. Your changes stay while this window is open.</span></div>
+    <h3 class="prh">Checklist</h3>
+    <div id="prChk" class="chkl"></div>
   </div>
 </dialog>
 <dialog id="cf" style="width:min(420px,calc(100vw - 24px))">
@@ -653,7 +703,7 @@ function render(){
   // cards
   const order={expired:0,soon:1,active:2,none:3,prospect:4,archived:5};
   const list=partners.filter(p=>filter==='all'?!['prospect','archived'].includes(status(p)):status(p)===filter)
-    .filter(p=>!q||[p.name,p.category,p.contact,p.contact2,cur(p)?.offer,...(Array.isArray(p.log)?p.log.map(x=>x.text):[])].join(' ').toLowerCase().includes(q))
+    .filter(p=>!q||[p.name,p.category,p.contact,p.contact2,p.address,cur(p)?.offer,...(Array.isArray(p.log)?p.log.map(x=>x.text):[])].join(' ').toLowerCase().includes(q))
     .sort((a,b)=>{const sa=status(a),sb=status(b);return order[sa]-order[sb]||(sa==='active'?0:(days(a)??0)-(days(b)??0))||String(a.name).localeCompare(String(b.name),undefined,{sensitivity:'base',numeric:true})});
   if(selMode)updBulk();
   const g=$('#grid');shownIds=list.map(p=>p.id);g.classList.toggle('selmode',selMode);
@@ -705,13 +755,13 @@ function fillView(p){
   const logs=(Array.isArray(p.log)?p.log:[]).slice().sort((x,y)=>String(y.date||'').localeCompare(String(x.date||''))||String(y.at||'').localeCompare(String(x.at||'')));
   const pdf=a&&a.fileId?`<a href="${fileHref(a.fileId)}" target="_blank" rel="noopener">${esc(a.fileName||'Signed agreement.pdf')}</a>`:'';
   const all=agr(p);
-  const company=kv([['Office no.',p.officePhone],['Public email',p.publicEmail]]);
+  const company=kv([['Address',p.address],['Office no.',p.officePhone],['Public email',p.publicEmail]]);
   const c1=kv([['Name',p.contact],['Contact no.',p.phone],['Email',p.email]]);
   const c2=kv([['Name',p.contact2],['Contact no.',p.phone2],['Email',p.email2]]);
   const ag=a?kv([['Period',`${fmt(a.start)} – ${fmt(a.end)}`],['Member offer',a.offer],['Key terms',a.terms],['Signed PDF',pdf,true]]):'';
   $('#vwB').innerHTML=`<div class="vcount s-${st}"><span class="num">${big}</span><span class="lbl">${lbl}</span></div>${showRp(p)?stepper(p,true):''}
     ${st==='archived'?`<div class="vsec"><h3>Archive</h3>${kv([['Reason',archLabel(p)],['Last approached',p.archive?.approached?fmt(p.archive.approached):''],['Archived on',p.archive?.date?fmt(p.archive.date):''],['Revisit on',p.archive?.revisit?fmt(p.archive.revisit):'Not set']])}</div>`:''}
-    <div class="vsec"><h3>Company</h3>${company||'<p class="empty-v">No office no. or public email yet.</p>'}</div>
+    <div class="vsec"><h3>Company</h3>${company||'<p class="empty-v">No address, office no. or public email yet.</p>'}</div>
     <div class="vsec"><h3>Contact person</h3>${c1||'<p class="empty-v">No contact person yet.</p>'}</div>
     ${c2?`<div class="vsec"><h3>Secondary contact</h3>${c2}</div>`:''}
     <div class="vsec sig"><h3>Current agreement</h3>${ag||'<p class="empty-v">No agreement recorded.</p>'}${a&&!a.fileId?'<p class="empty-v" style="margin-top:6px">No signed PDF attached.</p>':''}</div>
@@ -722,6 +772,7 @@ function fillView(p){
         return {i,html:`<details class="ver${i===all.length-1?' now':''}"><summary><span class="vy">Year ${i+1}</span><span class="vp">${esc(fmt(x.start))} – ${esc(fmt(x.end))}</span>${i===all.length-1?'<span class="pill active">Current</span>':''}${ch.map(c=>`<span class="chg">${c}</span>`).join('')}</summary>
           ${kv([['Member offer',x.offer],['Key terms',x.terms],['Signed PDF',pf||'Not attached',!!pf]])}
           <button type="button" class="btn sm" data-edit-ag="${esc(x.id)}">Edit this agreement</button></details>`}}).reverse().map(o=>o.html).join('')}</div></div>
+    ${st==='prospect'||st==='archived'?'':`<div class="vsec"><div class="hhead"><h3>Promotion</h3><button type="button" class="btn sm" data-promote>Open promotion kit</button></div><div class="prs">${PRK.map(([k,l])=>{const x=p.promo&&p.promo[k];return `<span class="prc${x?' on':''}">${x?'✓ ':''}${esc(l)}${x&&x.date?' · '+esc(fmt(x.date)):''}</span>`}).join('')}</div></div>`}
     <div class="vsec"><div class="hhead"><h3>Discussion log</h3><button type="button" class="btn sm" data-add-log>+ Add note</button></div>
       <form class="logf" id="logF" hidden><div class="f"><label class="fl">Date<input type="date" name="d" required></label><label class="fl w">What was discussed?<textarea name="t" required maxlength="2000" placeholder="e.g. Called the owner; interested but wants to revisit after CNY."></textarea></label></div><div class="lb"><button type="button" class="btn" data-cancel-log>Cancel</button><button class="btn pri">Save note</button></div></form>
       ${logs.length?`<ul class="log">${logs.map(x=>`<li><div><b>${esc(fmt(x.date))}</b><p>${esc(x.text)}</p></div><button type="button" class="lx" data-rm-log="${esc(x.id)}" aria-label="Delete note">×</button></li>`).join('')}</ul>`:'<p class="empty-v" style="margin-top:6px">No notes yet. Record calls, meetings and replies here, with the date.</p>'}</div>
@@ -751,7 +802,7 @@ function openEd(p,opt){
   editing=p||null;renewing=false;pendFile=null;
   const f=F(),a=p?cur(p):null;
   $('#edT').textContent=p?p.name:'Add a partner';
-  fillCats(p?.category||'');['name','category','officePhone','publicEmail','contact','email','phone','notes','contact2','email2','phone2'].forEach(k=>f[k].value=p?.[k]||'');$('#sec2').open=!!(p&&(p.contact2||p.email2||p.phone2));
+  fillCats(p?.category||'');['name','category','officePhone','publicEmail','address','contact','email','phone','notes','contact2','email2','phone2'].forEach(k=>f[k].value=p?.[k]||'');$('#sec2').open=!!(p&&(p.contact2||p.email2||p.phone2));
   f.start.value=a?.start||iso(today());
   if(a)f.end.value=a.end||'';else{const e=today();e.setFullYear(e.getFullYear()+1);e.setDate(e.getDate()-1);f.end.value=iso(e)}
   f.offer.value=a?.offer||'';f.terms.value=a?.terms||'';
@@ -782,7 +833,7 @@ async function save(ev){
   const id=editing?.id||('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   const base=editing?{...editing}:{createdAt:new Date().toISOString()};
   delete base.id;
-  ['name','category','officePhone','publicEmail','contact','email','phone','notes','contact2','email2','phone2'].forEach(k=>base[k]=f[k].value.trim());
+  ['name','category','officePhone','publicEmail','address','contact','email','phone','notes','contact2','email2','phone2'].forEach(k=>base[k]=f[k].value.trim());
   const isPro=f.isProspect.checked&&$('#prosRow').style.display!=='none',isArc=!!(editing&&editing.stage==='archived');
   let list=editing?agr(editing).map(x=>({...x})):[];
   const terms={start:f.start.value,end:f.end.value,offer:f.offer.value.trim(),terms:f.terms.value.trim()};
@@ -923,13 +974,13 @@ $('#agDel').onclick=()=>{const p=byId(agEdit.pid),id=agEdit.aid;if(!p)return;
 const GS='Google Sheets';
 function tables(){
   const st=p=>{const s=status(p);return s==='archived'?'Archived – '+archLabel(p):STAMP[s]};
-  const M=[['Merchant','Status','Category','Member offer (current)','Start','End','Days left','Progress','Office no.','Public email','Contact person','Contact no.','Contact email','Secondary contact','Secondary no.','Secondary email','Agreements on record','Archive reason','Last approached','Revisit on','Notes']];
+  const M=[['Merchant','Status','Category','Member offer (current)','Start','End','Days left','Progress','Office no.','Public email','Address','Contact person','Contact no.','Contact email','Secondary contact','Secondary no.','Secondary email','Agreements on record','Archive reason','Last approached','Revisit on','Promotion done','Notes']];
   const A=[['Merchant','Year','Start','End','Member offer','Key terms','Signed PDF','Current']];
   const N=[['Merchant','Date','Note']];
   const order={expired:0,soon:1,active:2,none:3,prospect:4,archived:5};
   partners.slice().sort((a,b)=>order[status(a)]-order[status(b)]||String(a.name).localeCompare(String(b.name))).forEach(p=>{
     const s=status(p),a=cur(p),d=s==='archived'||s==='prospect'?null:days(p),all=agr(p),k=s==='prospect'?'prospect':'renew';
-    M.push([p.name||'',st(p),p.category||'',a?.offer||'',a?.start||'',a?.end||'',d===null?'':d,showRp(p)?STEPS[k][Math.max(0,PV.indexOf(p.progress||''))]:'',p.officePhone||'',p.publicEmail||'',p.contact||'',p.phone||'',p.email||'',p.contact2||'',p.phone2||'',p.email2||'',all.length,s==='archived'?archLabel(p):'',p.archive?.approached||'',p.archive?.revisit||'',p.notes||'']);
+    M.push([p.name||'',st(p),p.category||'',a?.offer||'',a?.start||'',a?.end||'',d===null?'':d,showRp(p)?STEPS[k][Math.max(0,PV.indexOf(p.progress||''))]:'',p.officePhone||'',p.publicEmail||'',p.address||'',p.contact||'',p.phone||'',p.email||'',p.contact2||'',p.phone2||'',p.email2||'',all.length,s==='archived'?archLabel(p):'',p.archive?.approached||'',p.archive?.revisit||'',PRK.filter(([k])=>p.promo&&p.promo[k]).map(([k,l])=>l+(p.promo[k].date?' ('+p.promo[k].date+')':'')).join('; '),p.notes||'']);
     all.forEach((x,i)=>A.push([p.name||'',i+1,x.start||'',x.end||'',x.offer||'',x.terms||'',x.fileName||(x.fileId?'Attached':''),i===all.length-1?'Yes':'']));
     (Array.isArray(p.log)?p.log:[]).slice().sort((x,y)=>String(x.date||'').localeCompare(String(y.date||''))).forEach(x=>N.push([p.name||'',x.date||'',x.text||'']));
   });
@@ -1036,6 +1087,100 @@ $('#bDrafts').onclick=async()=>{
     exMsg('#bMsg',`${n?n+' draft'+(n===1?'':'s')+' created, then: ':''}${M[c]||('Couldn’t create drafts'+(e?.message?': '+String(e.message).slice(0,160):'.'))}`,true)}
   finally{bk.busy=false;renderBk()}};
 
+/* ---------- promotion kit ---------- */
+const PRK=[['artwork','Artwork made'],['instagram','Instagram'],['facebook','Facebook'],['channel','Telegram / WhatsApp channel'],['edm','EDM'],['hardcopy','Hardcopy notice']];
+const PRLINK={instagram:1,facebook:1,channel:1};
+const FMT={post:[1080,1080,'Instagram post'],story:[1080,1920,'Story'],a4:[1240,1754,'A4 notice'],edm:[1200,628,'EDM banner']};
+const THEME={red:{blk:'#bc2025',blkInk:'#ffffff',acc:'#ffd04f',foot:'#1d1c1a',footInk:'#ffffff'},gold:{blk:'#ffd04f',blkInk:'#1d1c1a',acc:'#bc2025',foot:'#bc2025',footInk:'#ffffff'},dark:{blk:'#1d1c1a',blkInk:'#ffffff',acc:'#ffd04f',foot:'#bc2025',footInk:'#ffffff'}};
+let promoP=null,prFmt='post',prCapK='ig',prCapEd={},prImg=null;const prImgs={};
+const LOGO=new Image();
+const HF='"Barlow Semi Condensed", Barlow, sans-serif',BF='Barlow, sans-serif';
+function wrapT(c,t,w){const out=[];String(t||'').split('\n').forEach(par=>{let line='';par.split(/\s+/).filter(Boolean).forEach(word=>{const tr=line?line+' '+word:word;if(c.measureText(tr).width<=w||!line)line=tr;else{out.push(line);line=word}});out.push(line)});return out.filter((l,i,a)=>l||a.length===1)}
+function fitT(c,t,w,maxL,s0,s1,wt,fam){for(let s=s0;s>=s1;s-=2){c.font=`${wt} ${s}px ${fam}`;const L=wrapT(c,t,w);if(L.length<=maxL)return {s,L}}c.font=`${wt} ${s1}px ${fam}`;let L=wrapT(c,t,w);if(L.length>maxL){L=L.slice(0,maxL);L[maxL-1]=L[maxL-1].replace(/\s*\S*$/,'')+'…'}return {s:s1,L}}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function prVals(){return {h:$('#prH').value.trim(),n:$('#prN').value.trim(),o:$('#prO').value.trim(),r:$('#prR').value.trim(),a:$('#prA').value.trim(),v:$('#prV').value.trim(),f:$('#prF').value.trim(),k:$('#prK').value}}
+async function drawArt(){
+  try{await Promise.all([document.fonts.load(`800 60px ${HF}`),document.fonts.load(`700 40px ${HF}`),document.fonts.load(`500 30px ${BF}`),document.fonts.load(`600 30px ${BF}`)])}catch(e){}
+  const [W,H]=FMT[prFmt],cv=$('#prC'),c=cv.getContext('2d'),V=prVals(),T=THEME[V.k]||THEME.red;cv.width=W;cv.height=H;
+  c.fillStyle='#ffffff';c.fillRect(0,0,W,H);c.textBaseline='top';
+  const logo=(x,y,h)=>{if(LOGO.complete&&LOGO.naturalWidth){const w=h*LOGO.naturalWidth/LOGO.naturalHeight;c.drawImage(LOGO,x,y,w,h);return w}return 0};
+  const pill=(t,x,y,s,right)=>{c.font=`600 ${s}px ${BF}`;const w=c.measureText(t).width+s*1.4,h=s*1.9,X=right?x-w:x;c.fillStyle='#f6dfde';rr(c,X,y,w,h,h/2);c.fill();c.fillStyle='#bc2025';c.fillText(t,X+s*.7,y+s*.42);return h};
+  const rows=[];if(V.r)rows.push(['How to redeem',V.r]);if(V.a)rows.push(['Where',V.a]);if(V.v)rows.push(['Valid till',V.v]);
+  if(W>H*1.3){ // EDM banner
+    const u=H/628,pad=44*u,split=W*.44;
+    c.fillStyle=T.blk;c.fillRect(split,0,W-split,H);
+    logo(pad,pad,78*u);if(V.h)pill(V.h,pad,pad+78*u+22*u,24*u);
+    let y=pad+78*u+22*u+24*u*1.9+26*u;const lw=split-pad*2;
+    for(const [lab,val] of rows){c.font=`600 ${19*u}px ${BF}`;c.fillStyle='#bc2025';c.fillText(lab,pad,y);y+=26*u;c.font=`500 ${23*u}px ${BF}`;c.fillStyle='#1d1c1a';for(const l of wrapT(c,val,lw).slice(0,2)){c.fillText(l,pad,y);y+=29*u}y+=10*u;if(y>H-pad-40*u)break}
+    if(V.f){c.font=`600 ${20*u}px ${BF}`;c.fillStyle='#404140';c.fillText(V.f,pad,H-pad-20*u)}
+    const rx=split+pad,rw=W-split-pad*2;let ry=pad;
+    if(prImg){const s=120*u;c.save();rr(c,W-pad-s,pad,s,s,16*u);c.clip();const iw=prImg.naturalWidth,ih=prImg.naturalHeight,sc=Math.max(s/iw,s/ih);c.drawImage(prImg,W-pad-s+(s-iw*sc)/2,pad+(s-ih*sc)/2,iw*sc,ih*sc);c.restore()}
+    const nm=fitT(c,V.n,rw-(prImg?140*u:0),2,52*u,30*u,700,HF);c.fillStyle=T.blkInk;nm.L.forEach(l=>{c.fillText(l,rx,ry);ry+=nm.s*1.08});ry+=18*u;
+    const of=fitT(c,V.o,rw,4,92*u,40*u,800,HF);c.fillStyle=T.acc;const oh=of.L.length*of.s*1.02;ry=Math.max(ry,(H-oh)/2+20*u);of.L.forEach(l=>{c.fillText(l,rx,ry);ry+=of.s*1.02});
+    return;
+  }
+  const u=W/1080,pad=72*u,footH=(prFmt==='post'?104:124)*u;
+  const lh=(prFmt==='post'?96:116)*u,lw=logo(pad,pad,lh);
+  if(V.h)pill(V.h,W-pad,pad+lh/2-30*u*.95,30*u,true);
+  // details height
+  const dw=W-pad*2,ls=(prFmt==='post'?24:28)*u,vs=(prFmt==='post'?30:36)*u,maxDl=prFmt==='post'?2:3;let dh=0;const dl=[];
+  c.font=`500 ${vs}px ${BF}`;for(const [lab,val] of rows){const L=wrapT(c,val,dw).slice(0,maxDl);dl.push([lab,L]);dh+=ls*1.35+L.length*vs*1.25+20*u}
+  const bTop=pad+lh+44*u,bBot=H-footH-44*u-dh,bH=Math.max(bBot-bTop,260*u);
+  c.fillStyle=T.blk;rr(c,pad,bTop,W-pad*2,bH,34*u);c.fill();
+  const ip=56*u,iw=W-pad*2-ip*2;let ty=bTop+ip;
+  let nmw=iw;if(prImg){const s=(prFmt==='post'?170:210)*u;nmw=iw-s-24*u;c.save();rr(c,W-pad-ip-s,bTop+ip,s,s,22*u);c.clip();c.fillStyle='#fff';c.fillRect(W-pad-ip-s,bTop+ip,s,s);const w0=prImg.naturalWidth,h0=prImg.naturalHeight,sc=Math.max(s/w0,s/h0);c.drawImage(prImg,W-pad-ip-s+(s-w0*sc)/2,bTop+ip+(s-h0*sc)/2,w0*sc,h0*sc);c.restore()}
+  const nm=fitT(c,V.n,nmw,2,(prFmt==='post'?64:76)*u,40*u,700,HF);c.fillStyle=T.blkInk;nm.L.forEach(l=>{c.fillText(l,pad+ip,ty);ty+=nm.s*1.08});
+  if(prImg)ty=Math.max(ty,bTop+ip+(prFmt==='post'?170:210)*u-nm.s*.2);
+  ty+=24*u;c.fillStyle=T.acc;c.fillRect(pad+ip,ty,90*u,8*u);ty+=36*u;
+  const avail=bTop+bH-ip-ty,maxOL=Math.max(1,Math.floor(avail/(70*u)));
+  const of=fitT(c,V.o,iw,Math.min(maxOL,prFmt==='post'?4:6),(prFmt==='post'?116:150)*u,48*u,800,HF);
+  const oh=of.L.length*of.s*1.02;ty=Math.max(ty,ty+(avail-oh)/2);c.fillStyle=T.acc;of.L.forEach(l=>{c.fillText(l,pad+ip,ty);ty+=of.s*1.02});
+  let y=bTop+bH+44*u;
+  for(const [lab,L] of dl){c.font=`600 ${ls}px ${BF}`;c.fillStyle='#bc2025';c.fillText(lab,pad,y);y+=ls*1.35;c.font=`500 ${vs}px ${BF}`;c.fillStyle='#1d1c1a';for(const l of L){c.fillText(l,pad,y);y+=vs*1.25}y+=20*u}
+  c.fillStyle=T.foot;c.fillRect(0,H-footH,W,footH);
+  if(V.f){const fs=fitT(c,V.f,W-pad*2,1,(prFmt==='post'?32:38)*u,20*u,600,BF);c.fillStyle=T.footInk;c.textAlign='center';c.fillText(fs.L[0],W/2,H-footH+(footH-fs.s)/2);c.textAlign='left'}
+}
+function capText(k){
+  const V=prVals(),n=V.n,o=V.o||'a special member offer',L=(...x)=>x.filter(s=>s!==null&&s!==undefined).join('\n');
+  if(k==='ig')return L(`New member perk at ${n}!`,'',`SPGG members enjoy ${o}.`,'',V.a?`📍 ${V.a}`:null,V.v?`🗓 Valid till ${V.v}`:null,`💳 ${V.r||'Show your SPGG membership card to redeem.'}`,'','More perks: spgg.org.sg/perks','','#SPGG #SPAlumni #SingaporePolytechnic #MemberPerks #GetConnectedStayConnected');
+  if(k==='fb')return L('🎉 New SPGG member perk!','',`We're happy to welcome ${n} as an SPGG merchant partner. SPGG members enjoy ${o}.`,'',`How to redeem: ${V.r||'Show your SPGG membership card.'}`,V.a?`Where: ${V.a}`:null,V.v?`Valid till: ${V.v}`:null,'','Not a member yet? Join SPGG to enjoy this and many other perks: spgg.org.sg','','#SPGG #SPAlumni #MemberPerks');
+  if(k==='tg')return L(`New member perk: ${o} at ${n}.`,V.r||'Show your SPGG membership card to redeem.',V.v?`Valid till ${V.v}.`:null,'Details: spgg.org.sg/perks');
+  if(k==='edm')return L(`Subject: New member perk at ${n}`,'','Dear member,','',`We're pleased to share a new perk for SPGG members: ${o} at ${n}.`,'',`How to redeem: ${V.r||'Show your SPGG membership card.'}`,V.a?`Where: ${V.a}`:null,V.v?`Valid till: ${V.v}`:null,'','See all member perks at spgg.org.sg/perks.','','Warm regards,','Marcom & Events','Singapore Polytechnic Graduates\' Guild');
+  return L('NEW MEMBER PERK','',n,o,'',`How to redeem: ${V.r||'Show your SPGG membership card.'}`,V.a?`Where: ${V.a}`:null,V.v?`Valid till: ${V.v}`:null,'','spgg.org.sg/perks');
+}
+function showCap(){$$('#prCh button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cap===prCapK));$('#prCap').value=prCapEd[prCapK]??capText(prCapK)}
+function renderChk(){const p=promoP,pr=(p&&p.promo)||{};
+  $('#prChk').innerHTML=PRK.map(([k,l])=>{const x=pr[k];return `<div class="chkr${x?' on':''}" data-k="${k}"><label><input type="checkbox" ${x?'checked':''}><span>${esc(l)}</span></label><input type="date" value="${esc(x&&x.date||'')}" aria-label="${esc(l)} date" ${x?'':'disabled'}>${PRLINK[k]?`<input type="url" value="${esc(x&&x.link||'')}" placeholder="Post link (optional)" aria-label="${esc(l)} link" ${x?'':'disabled'}>`:'<span></span>'}</div>`}).join('')}
+async function savePromo(k,val){if(!DB||!promoP)return;const pr={...(promoP.promo||{})};pr[k]=val;
+  try{await DB.doc('partners/'+promoP.id).update({promo:pr,updatedAt:new Date().toISOString()});const q=byId(promoP.id);if(q)promoP=q}catch(e){toast(e?.code==='invalid_argument'?'You need edit access to change this.':'Couldn’t save. Please try again.')}}
+function openPromo(p){
+  promoP=p;prCapEd={};prCapK='ig';prImg=prImgs[p.id]||null;const a=cur(p)||{};
+  const code=(String(a.terms||'').match(/code\s+([A-Z0-9]{4,})/i)||[])[1];
+  $('#prT').textContent=`Promotion kit · ${p.name}`;$('#prH').value='New member perk';$('#prN').value=p.name||'';$('#prO').value=a.offer||'';
+  $('#prR').value=`Show your SPGG membership card${code?` or use code ${code} online`:''}.`;$('#prA').value=p.address||'';$('#prV').value=a.end?fmt(a.end):'';$('#prF').value='Exclusive for SPGG members · spgg.org.sg/perks';
+  $('#prIn').textContent=prImg?'Merchant image added':'Merchant logo or photo (optional)';$('#prIx').hidden=!prImg;$('#prDs').textContent='';
+  if(!LOGO.src){const lg=document.querySelector('.logo.l');if(lg)LOGO.src=lg.src}
+  showCap();renderChk();$('#pr').showModal();LOGO.complete?drawArt():LOGO.onload=drawArt;drawArt();
+}
+$$('#prFmt button').forEach(b=>b.onclick=()=>{prFmt=b.dataset.fmt;$$('#prFmt button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawArt()});
+['prH','prN','prO','prR','prA','prV','prF','prK'].forEach(id=>$('#'+id).addEventListener('input',()=>{drawArt();if(prCapEd[prCapK]===undefined)$('#prCap').value=capText(prCapK)}));
+$('#prK').addEventListener('change',drawArt);
+$$('#prCh button').forEach(b=>b.onclick=()=>{prCapK=b.dataset.cap;showCap()});
+$('#prCap').addEventListener('input',()=>{prCapEd[prCapK]=$('#prCap').value});
+$('#prCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#prCap').value);toast('Caption copied!')}catch(e){$('#prCap').select();toast('Press Ctrl+C (or ⌘C) to copy the selected text.')}};
+$('#prI').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{prImg=im;prImgs[promoP.id]=im;$('#prIn').textContent='Merchant image added';$('#prIx').hidden=false;drawArt()};im.src=r.result};r.readAsDataURL(f);e.target.value=''});
+$('#prIx').onclick=()=>{prImg=null;delete prImgs[promoP.id];$('#prIn').textContent='Merchant logo or photo (optional)';$('#prIx').hidden=true;drawArt()};
+$('#prDl').onclick=async()=>{
+  const dl=await claude.use('downloads').catch(()=>null);if(!dl){exMsg('#prDs','Downloads aren’t available in this view.',true);return}
+  await drawArt();const [, ,lab]=FMT[prFmt],nm=`${String($('#prN').value||'SPGG').replace(/[^\p{L}\p{N} ._-]+/gu,'').trim()||'SPGG'} - ${lab}.png`;
+  $('#prC').toBlob(async b=>{if(!b){exMsg('#prDs','Couldn’t create the image.',true);return}
+    try{await dl.save({filename:nm,data:b});exMsg('#prDs',`Downloaded: ${nm}`);if(promoP&&!(promoP.promo&&promoP.promo.artwork))savePromo('artwork',{date:iso(today())})}
+    catch(e){exMsg('#prDs',e?.code==='declined'?'Download cancelled.':'Couldn’t download the image.',true)}},'image/png')};
+$('#prChk').addEventListener('change',e=>{const row=e.target.closest('.chkr');if(!row)return;const k=row.dataset.k,cb=row.querySelector('input[type=checkbox]'),d=row.querySelector('input[type=date]'),l=row.querySelector('input[type=url]');
+  if(e.target===cb){if(cb.checked){const val={date:d.value||iso(today())};if(l&&l.value.trim())val.link=l.value.trim();savePromo(k,val).then(renderChk);if(k!=='artwork')toast('Nice! Marked as done.')}else savePromo(k,null).then(renderChk)}
+  else if(cb.checked){const val={date:d.value||iso(today())};if(l&&l.value.trim())val.link=l.value.trim();savePromo(k,val)}});
+$('#vwB').addEventListener('click',e=>{if(e.target.closest('[data-promote]'))openPromo(viewing)});
+
 /* ---------- categories ---------- */
 const getCats=()=>Array.isArray(CATS)?CATS:DEFCATS;
 function fillCats(v){
@@ -1113,6 +1258,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();
     partners=s.docs.map(d=>({...d.data(),id:d.id}));
     if(!s.metadata.fromCache){loaded=true;clearTimeout(timer);note('');lastSync=new Date();liveSet('on')}else if(partners.length)loaded=true;
     render();
+    if($('#pr').open&&promoP){const p=byId(promoP.id);if(p){promoP=p;if(!$('#prChk').contains(document.activeElement))renderChk()}}
     if($('#vw').open&&viewing){const p=byId(viewing.id);if(p){const lf=$('#logF');if(lf&&!lf.hidden)viewing=p;else fillView(p)}else $('#vw').close()}
   },e=>{clearTimeout(timer);loaded=true;liveSet('off','Not live: reopen the page to reconnect');note('The partner list stopped updating. Reopen the page to reconnect.');render()});
 })();
