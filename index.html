@@ -7,7 +7,7 @@
 <title>SPGG Merchant Partner Tracker</title>
 <meta name="claude:search" content="A simple shared tracker for merchant partners and their agreements. Each partner is a voucher-style card with a countdown to agreement expiry, a status stamp and buttons to draft an email or WhatsApp message. Partner records keep the agreement terms, signed PDF and renewal history, with alerts six weeks before expiry. Also called a partnership tracker, contract renewal board or vendor agreement log.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=Archivo+Black&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: friendly, upbeat office tool for one marcom person and their team.
    IDEA: a stack of member-privilege vouchers, each with a tear-off stub that counts down.
@@ -239,7 +239,7 @@ label.fl{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:6
 .df{display:flex;gap:10px;flex-wrap:wrap;padding:14px 20px 20px;border-top:1.5px solid var(--line);position:sticky;bottom:0;background:var(--card)}
 .df .sp{flex:1}
 .del{color:var(--red)}
-#prIx[hidden]{display:none}
+#prLx[hidden],#prPx[hidden]{display:none}
 .prs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.prc{font-size:13px;padding:3px 10px;border-radius:999px;border:1.5px dashed var(--line);color:var(--mute)}.prc.on{border:1.5px solid var(--redbg);background:var(--pink);color:var(--red);font-weight:600}
 .prg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:760px){.prg{grid-template-columns:1fr}}
@@ -475,23 +475,30 @@ details.two .f{margin-top:10px}
   <div class="db">
     <div class="prg">
       <div class="prL">
-        <div class="tabs" id="prFmt"><button type="button" data-fmt="post" aria-pressed="true">Instagram post</button><button type="button" data-fmt="story" aria-pressed="false">Story</button><button type="button" data-fmt="a4" aria-pressed="false">A4 notice</button><button type="button" data-fmt="edm" aria-pressed="false">EDM banner</button></div>
+        <div class="tabs" id="prFmt"><button type="button" data-fmt="a3" aria-pressed="true">A3 poster</button><button type="button" data-fmt="sq" aria-pressed="false">Square</button><button type="button" data-fmt="p45" aria-pressed="false">4:5</button><button type="button" data-fmt="story" aria-pressed="false">Story</button></div>
         <div class="cvw"><canvas id="prC" width="1080" height="1080" aria-label="Artwork preview"></canvas></div>
         <div class="exr"><button type="button" class="btn pri" id="prDl">Download image</button></div>
         <p class="exs" id="prDs" aria-live="polite"></p>
       </div>
       <div class="prR">
-        <h3>Artwork text</h3>
+        <h3>Poster text</h3>
         <div class="f">
-          <label class="fl w">Headline<input id="prH" maxlength="40"></label>
+          <label class="fl w">Title<input id="prH" maxlength="40"></label>
+          <label class="fl w">Subtitle<input id="prS" maxlength="60"></label>
           <label class="fl w">Merchant<input id="prN" maxlength="80"></label>
-          <label class="fl w">Offer<textarea id="prO" maxlength="200" style="min-height:70px"></textarea></label>
-          <label class="fl w">How to redeem<textarea id="prR" maxlength="200" style="min-height:60px"></textarea></label>
-          <label class="fl w">Where<textarea id="prA" maxlength="200" style="min-height:52px"></textarea></label>
+          <label class="fl w">Intro line<input id="prIntro" maxlength="160"></label>
+          <label class="fl w"><span>Offers <small style="font-weight:500">(one per line, numbered on the poster)</small></span><textarea id="prO" maxlength="400" style="min-height:76px"></textarea></label>
+          <label class="fl w">Enquiries<textarea id="prE" maxlength="300" style="min-height:64px"></textarea></label>
+          <label class="fl w">QR code link<input id="prU" maxlength="200"></label>
+          <label class="fl">Logo circle colour<input id="prCol" type="color" style="padding:4px;height:44px"></label>
+          <div class="w file"><span id="prLn">Merchant logo (for the circle)</span><span style="flex:1"></span><label class="btn" style="cursor:pointer">Choose<input type="file" accept="image/png,image/jpeg,image/webp" id="prL" hidden></label><button type="button" class="btn" id="prLx" hidden>Remove</button></div>
+          <div class="w file"><span id="prPn">Photos (up to 3)</span><span style="flex:1"></span><label class="btn" style="cursor:pointer">Choose<input type="file" accept="image/png,image/jpeg,image/webp" id="prP" multiple hidden></label><button type="button" class="btn" id="prPx" hidden>Remove</button></div>
+        </div>
+        <h3 style="margin-top:18px">For captions</h3>
+        <div class="f">
+          <label class="fl w">How to redeem<input id="prR" maxlength="200"></label>
+          <label class="fl w">Where<input id="prA" maxlength="200"></label>
           <label class="fl">Valid till<input id="prV" maxlength="40"></label>
-          <label class="fl">Colour<select id="prK"><option value="red">SPGG red</option><option value="gold">Gold</option><option value="dark">Dark</option></select></label>
-          <label class="fl w">Footer<input id="prF" maxlength="80"></label>
-          <div class="w file"><span id="prIn">Merchant logo or photo (optional)</span><span style="flex:1"></span><label class="btn" style="cursor:pointer">Choose image<input type="file" accept="image/png,image/jpeg,image/webp" id="prI" hidden></label><button type="button" class="btn" id="prIx" hidden>Remove</button></div>
         </div>
       </div>
     </div>
@@ -1090,58 +1097,59 @@ $('#bDrafts').onclick=async()=>{
 /* ---------- promotion kit ---------- */
 const PRK=[['artwork','Artwork made'],['instagram','Instagram'],['facebook','Facebook'],['channel','Telegram / WhatsApp channel'],['edm','EDM'],['hardcopy','Hardcopy notice']];
 const PRLINK={instagram:1,facebook:1,channel:1};
-const FMT={post:[1080,1080,'Instagram post'],story:[1080,1920,'Story'],a4:[1240,1754,'A4 notice'],edm:[1200,628,'EDM banner']};
-const THEME={red:{blk:'#bc2025',blkInk:'#ffffff',acc:'#ffd04f',foot:'#1d1c1a',footInk:'#ffffff'},gold:{blk:'#ffd04f',blkInk:'#1d1c1a',acc:'#bc2025',foot:'#bc2025',footInk:'#ffffff'},dark:{blk:'#1d1c1a',blkInk:'#ffffff',acc:'#ffd04f',foot:'#bc2025',footInk:'#ffffff'}};
-let promoP=null,prFmt='post',prCapK='ig',prCapEd={},prImg=null;const prImgs={};
+const FMT={a3:[3508,4961,'A3 poster'],sq:[1080,1080,'Square post'],p45:[1080,1350,'4x5 post'],story:[1080,1920,'Story']};
+let promoP=null,prFmt='a3',prCapK='ig',prCapEd={};const prImgs={};
 const LOGO=new Image();
-const HF='"Barlow Semi Condensed", Barlow, sans-serif',BF='Barlow, sans-serif';
+const TF='"Archivo Black", "Arial Black", sans-serif',PF='Poppins, Barlow, sans-serif';
 function wrapT(c,t,w){const out=[];String(t||'').split('\n').forEach(par=>{let line='';par.split(/\s+/).filter(Boolean).forEach(word=>{const tr=line?line+' '+word:word;if(c.measureText(tr).width<=w||!line)line=tr;else{out.push(line);line=word}});out.push(line)});return out.filter((l,i,a)=>l||a.length===1)}
-function fitT(c,t,w,maxL,s0,s1,wt,fam){for(let s=s0;s>=s1;s-=2){c.font=`${wt} ${s}px ${fam}`;const L=wrapT(c,t,w);if(L.length<=maxL)return {s,L}}c.font=`${wt} ${s1}px ${fam}`;let L=wrapT(c,t,w);if(L.length>maxL){L=L.slice(0,maxL);L[maxL-1]=L[maxL-1].replace(/\s*\S*$/,'')+'…'}return {s:s1,L}}
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
-function prVals(){return {h:$('#prH').value.trim(),n:$('#prN').value.trim(),o:$('#prO').value.trim(),r:$('#prR').value.trim(),a:$('#prA').value.trim(),v:$('#prV').value.trim(),f:$('#prF').value.trim(),k:$('#prK').value}}
+function cover(c,im,x,y,w,h){const s=Math.max(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.drawImage(im,x+(w-dw)/2,y+(h-dh)/2,dw,dh);c.restore()}
+function contain(c,im,x,y,w,h){const s=Math.min(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s;c.drawImage(im,x+(w-dw)/2,y+(h-dh)/2,dw,dh)}
+let QRL=null;function loadQR(){if(window.qrcode)return Promise.resolve();if(QRL)return QRL;QRL=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';s.onload=()=>res();s.onerror=()=>{QRL=null;rej()};document.head.appendChild(s)});return QRL}
+function prVals(){const g=id=>$('#'+id).value.trim();return {h:g('prH'),s:g('prS'),n:g('prN'),i:g('prIntro'),o:g('prO'),e:g('prE'),url:g('prU'),col:$('#prCol').value||'#bc2025',r:g('prR'),a:g('prA'),v:g('prV')}}
+let drawSeq=0;
 async function drawArt(){
-  try{await Promise.all([document.fonts.load(`800 60px ${HF}`),document.fonts.load(`700 40px ${HF}`),document.fonts.load(`500 30px ${BF}`),document.fonts.load(`600 30px ${BF}`)])}catch(e){}
-  const [W,H]=FMT[prFmt],cv=$('#prC'),c=cv.getContext('2d'),V=prVals(),T=THEME[V.k]||THEME.red;cv.width=W;cv.height=H;
-  c.fillStyle='#ffffff';c.fillRect(0,0,W,H);c.textBaseline='top';
-  const logo=(x,y,h)=>{if(LOGO.complete&&LOGO.naturalWidth){const w=h*LOGO.naturalWidth/LOGO.naturalHeight;c.drawImage(LOGO,x,y,w,h);return w}return 0};
-  const pill=(t,x,y,s,right)=>{c.font=`600 ${s}px ${BF}`;const w=c.measureText(t).width+s*1.4,h=s*1.9,X=right?x-w:x;c.fillStyle='#f6dfde';rr(c,X,y,w,h,h/2);c.fill();c.fillStyle='#bc2025';c.fillText(t,X+s*.7,y+s*.42);return h};
-  const rows=[];if(V.r)rows.push(['How to redeem',V.r]);if(V.a)rows.push(['Where',V.a]);if(V.v)rows.push(['Valid till',V.v]);
-  if(W>H*1.3){ // EDM banner
-    const u=H/628,pad=44*u,split=W*.44;
-    c.fillStyle=T.blk;c.fillRect(split,0,W-split,H);
-    logo(pad,pad,78*u);if(V.h)pill(V.h,pad,pad+78*u+22*u,24*u);
-    let y=pad+78*u+22*u+24*u*1.9+26*u;const lw=split-pad*2;
-    for(const [lab,val] of rows){c.font=`600 ${19*u}px ${BF}`;c.fillStyle='#bc2025';c.fillText(lab,pad,y);y+=26*u;c.font=`500 ${23*u}px ${BF}`;c.fillStyle='#1d1c1a';for(const l of wrapT(c,val,lw).slice(0,2)){c.fillText(l,pad,y);y+=29*u}y+=10*u;if(y>H-pad-40*u)break}
-    if(V.f){c.font=`600 ${20*u}px ${BF}`;c.fillStyle='#404140';c.fillText(V.f,pad,H-pad-20*u)}
-    const rx=split+pad,rw=W-split-pad*2;let ry=pad;
-    if(prImg){const s=120*u;c.save();rr(c,W-pad-s,pad,s,s,16*u);c.clip();const iw=prImg.naturalWidth,ih=prImg.naturalHeight,sc=Math.max(s/iw,s/ih);c.drawImage(prImg,W-pad-s+(s-iw*sc)/2,pad+(s-ih*sc)/2,iw*sc,ih*sc);c.restore()}
-    const nm=fitT(c,V.n,rw-(prImg?140*u:0),2,52*u,30*u,700,HF);c.fillStyle=T.blkInk;nm.L.forEach(l=>{c.fillText(l,rx,ry);ry+=nm.s*1.08});ry+=18*u;
-    const of=fitT(c,V.o,rw,4,92*u,40*u,800,HF);c.fillStyle=T.acc;const oh=of.L.length*of.s*1.02;ry=Math.max(ry,(H-oh)/2+20*u);of.L.forEach(l=>{c.fillText(l,rx,ry);ry+=of.s*1.02});
-    return;
+  const seq=++drawSeq;
+  try{await Promise.all([document.fonts.load(`40px ${TF}`),document.fonts.load(`400 30px ${PF}`),document.fonts.load(`600 30px ${PF}`)])}catch(e){}
+  try{await loadQR()}catch(e){}
+  if(seq!==drawSeq)return;
+  const [W,H]=FMT[prFmt],cv=$('#prC'),c=cv.getContext('2d'),V=prVals(),IM=(promoP&&prImgs[promoP.id])||{};cv.width=W;cv.height=H;c.textBaseline='top';
+  const u=W/1414,m=76*u,t=14*u;
+  c.fillStyle='#bc2025';c.fillRect(0,0,W,H);c.fillStyle='#ffefb4';c.fillRect(m,m,W-2*m,H-2*m);c.fillStyle='#ffffff';c.fillRect(m+t,m+t,W-2*(m+t),H-2*(m+t));
+  const PX=m+t,PW=W-2*(m+t),PY=m+t,PH=H-2*(m+t),tx=PX+46*u,tw=PW-92*u,photos=(IM.photos||[]).slice(0,3),offers=V.o.split('\n').map(s=>s.trim()).filter(Boolean);
+  // build blocks at scale s
+  const build=s=>{const B=[];const txt=(font,lines,lh,color,align,extra)=>({type:'text',font,lines,lh,color,align,h:lines.length*lh,...extra});
+    if(V.h){c.font=`${100*s}px ${TF}`;B.push(txt(c.font,wrapT(c,V.h,tw),112*s,'#1d1c1a','center'));B.push({gap:24*s})}
+    if(V.s){c.font=`${52*s}px ${TF}`;B.push(txt(c.font,wrapT(c,V.s,tw),62*s,'#1d1c1a','center'));B.push({gap:44*s})}
+    B.push({type:'circle',h:380*s,r:190*s});B.push({gap:50*s});
+    if(V.i){c.font=`400 ${30*s}px ${PF}`;B.push(txt(c.font,wrapT(c,V.i,tw),46*s,'#1d1c1a','left'));B.push({gap:22*s})}
+    if(offers.length){c.font=`600 ${31*s}px ${PF}`;const nw=c.measureText('9. ').width,L=[];offers.forEach((o,k)=>wrapT(c,o,tw-40*s-nw).forEach((l,j)=>L.push({num:j?'':`${k+1}.`,l})));B.push({type:'list',font:c.font,lines:L,lh:46*s,nw,ind:40*s,h:L.length*46*s});B.push({gap:30*s})}
+    if(V.e){c.font=`400 ${30*s}px ${PF}`;B.push(txt(c.font,wrapT(c,V.e,tw),50*s,'#1d1c1a','left'));B.push({gap:40*s})}
+    if(photos.length){B.push({type:'photos',h:400*s});B.push({gap:44*s})}
+    B.push({type:'qr',h:150*s,s});B.push({gap:22*s});B.push({type:'logo',h:88*s});
+    return B};
+  const avail=PH-2*Math.max(60*u,PH*.05);let s=u,B,tot;
+  for(let k=0;k<4;k++){B=build(s);tot=B.reduce((a,b)=>a+(b.gap||b.h),0);if(tot<=avail*1.001)break;s*=avail/tot}
+  const gaps=B.filter(b=>b.gap),gsum=gaps.reduce((a,b)=>a+b.gap,0),extra=Math.max(0,avail-tot),gf=gsum?Math.min(2.2,1+extra/gsum):1;
+  const used=B.reduce((a,b)=>a+(b.gap?b.gap*gf:b.h),0);let y=PY+(PH-used)/2;
+  for(const b of B){
+    if(b.gap){y+=b.gap*gf;continue}
+    if(b.type==='text'){c.font=b.font;c.fillStyle=b.color;c.textAlign=b.align;b.lines.forEach((l,k)=>c.fillText(l,b.align==='center'?W/2:tx,y+k*b.lh+(b.lh-parseFloat(b.font.match(/([\d.]+)px/)[1])*1.15)/2));c.textAlign='left'}
+    else if(b.type==='list'){c.font=b.font;c.fillStyle='#bc2025';b.lines.forEach((x,k)=>{const yy=y+k*b.lh;if(x.num)c.fillText(x.num,tx+b.ind,yy);c.fillText(x.l,tx+b.ind+b.nw,yy)})}
+    else if(b.type==='circle'){const cx=W/2,cy=y+b.r;c.save();c.beginPath();c.arc(cx,cy,b.r,0,Math.PI*2);c.fillStyle='#fff';c.fill();c.lineWidth=Math.max(2,3*s);c.strokeStyle=V.col;c.stroke();c.clip();
+      if(IM.logo)contain(c,IM.logo,cx-b.r*.82,cy-b.r*.82,b.r*1.64,b.r*1.64);
+      else{const nm=V.n||'Merchant';let fs=b.r*.34;c.font=`${fs}px ${TF}`;let L=wrapT(c,nm,b.r*1.5);while((L.length>3||L.some(l=>c.measureText(l).width>b.r*1.6))&&fs>b.r*.12){fs-=2;c.font=`${fs}px ${TF}`;L=wrapT(c,nm,b.r*1.5)}c.fillStyle=V.col;c.textAlign='center';L.forEach((l,k)=>c.fillText(l,cx,cy-L.length*fs*1.1/2+k*fs*1.1));c.textAlign='left'}
+      c.restore()}
+    else if(b.type==='photos'){const gx=16*s,n=photos.length,pw=(PW-20*u-gx*(n-1))/n,px=PX+10*u;photos.forEach((im,k)=>cover(c,im,px+k*(pw+gx),y,pw,b.h))}
+    else if(b.type==='qr'){const q=b.h,s2=b.s;c.font=`400 ${34*s2}px ${PF}`;const t1='Scan for more information, or visit',t2=V.url||'https://www.spgg.org.sg/perks',tw2=Math.max(c.measureText(t1).width,c.measureText(t2).width),gap=34*s2,rowW=Math.min(q+gap+tw2,PW-40*u),x0=W/2-rowW/2;
+      if(window.qrcode&&t2){try{const qr=qrcode(0,'M');qr.addData(t2);qr.make();const n=qr.getModuleCount(),cs=q/n;c.fillStyle='#000';for(let r=0;r<n;r++)for(let cc=0;cc<n;cc++)if(qr.isDark(r,cc))c.fillRect(x0+cc*cs,y+r*cs,Math.ceil(cs),Math.ceil(cs))}catch(e){}}
+      c.fillStyle='#1d1c1a';c.fillText(t1,x0+q+gap,y+q/2-40*s2);c.fillText(t2,x0+q+gap,y+q/2+4*s2)}
+    else if(b.type==='logo'){if(LOGO.complete&&LOGO.naturalWidth){const lw=b.h*LOGO.naturalWidth/LOGO.naturalHeight;c.drawImage(LOGO,W/2-lw/2,y,lw,b.h)}}
+    y+=b.h;
   }
-  const u=W/1080,pad=72*u,footH=(prFmt==='post'?104:124)*u;
-  const lh=(prFmt==='post'?96:116)*u,lw=logo(pad,pad,lh);
-  if(V.h)pill(V.h,W-pad,pad+lh/2-30*u*.95,30*u,true);
-  // details height
-  const dw=W-pad*2,ls=(prFmt==='post'?24:28)*u,vs=(prFmt==='post'?30:36)*u,maxDl=prFmt==='post'?2:3;let dh=0;const dl=[];
-  c.font=`500 ${vs}px ${BF}`;for(const [lab,val] of rows){const L=wrapT(c,val,dw).slice(0,maxDl);dl.push([lab,L]);dh+=ls*1.35+L.length*vs*1.25+20*u}
-  const bTop=pad+lh+44*u,bBot=H-footH-44*u-dh,bH=Math.max(bBot-bTop,260*u);
-  c.fillStyle=T.blk;rr(c,pad,bTop,W-pad*2,bH,34*u);c.fill();
-  const ip=56*u,iw=W-pad*2-ip*2;let ty=bTop+ip;
-  let nmw=iw;if(prImg){const s=(prFmt==='post'?170:210)*u;nmw=iw-s-24*u;c.save();rr(c,W-pad-ip-s,bTop+ip,s,s,22*u);c.clip();c.fillStyle='#fff';c.fillRect(W-pad-ip-s,bTop+ip,s,s);const w0=prImg.naturalWidth,h0=prImg.naturalHeight,sc=Math.max(s/w0,s/h0);c.drawImage(prImg,W-pad-ip-s+(s-w0*sc)/2,bTop+ip+(s-h0*sc)/2,w0*sc,h0*sc);c.restore()}
-  const nm=fitT(c,V.n,nmw,2,(prFmt==='post'?64:76)*u,40*u,700,HF);c.fillStyle=T.blkInk;nm.L.forEach(l=>{c.fillText(l,pad+ip,ty);ty+=nm.s*1.08});
-  if(prImg)ty=Math.max(ty,bTop+ip+(prFmt==='post'?170:210)*u-nm.s*.2);
-  ty+=24*u;c.fillStyle=T.acc;c.fillRect(pad+ip,ty,90*u,8*u);ty+=36*u;
-  const avail=bTop+bH-ip-ty,maxOL=Math.max(1,Math.floor(avail/(70*u)));
-  const of=fitT(c,V.o,iw,Math.min(maxOL,prFmt==='post'?4:6),(prFmt==='post'?116:150)*u,48*u,800,HF);
-  const oh=of.L.length*of.s*1.02;ty=Math.max(ty,ty+(avail-oh)/2);c.fillStyle=T.acc;of.L.forEach(l=>{c.fillText(l,pad+ip,ty);ty+=of.s*1.02});
-  let y=bTop+bH+44*u;
-  for(const [lab,L] of dl){c.font=`600 ${ls}px ${BF}`;c.fillStyle='#bc2025';c.fillText(lab,pad,y);y+=ls*1.35;c.font=`500 ${vs}px ${BF}`;c.fillStyle='#1d1c1a';for(const l of L){c.fillText(l,pad,y);y+=vs*1.25}y+=20*u}
-  c.fillStyle=T.foot;c.fillRect(0,H-footH,W,footH);
-  if(V.f){const fs=fitT(c,V.f,W-pad*2,1,(prFmt==='post'?32:38)*u,20*u,600,BF);c.fillStyle=T.footInk;c.textAlign='center';c.fillText(fs.L[0],W/2,H-footH+(footH-fs.s)/2);c.textAlign='left'}
 }
 function capText(k){
-  const V=prVals(),n=V.n,o=V.o||'a special member offer',L=(...x)=>x.filter(s=>s!==null&&s!==undefined).join('\n');
+  const V=prVals(),n=V.n,o=V.o.split('\n').map(s=>s.trim()).filter(Boolean).join('; ')||'a special member offer',L=(...x)=>x.filter(s=>s!==null&&s!==undefined).join('\n');
   if(k==='ig')return L(`New member perk at ${n}!`,'',`SPGG members enjoy ${o}.`,'',V.a?`📍 ${V.a}`:null,V.v?`🗓 Valid till ${V.v}`:null,`💳 ${V.r||'Show your SPGG membership card to redeem.'}`,'','More perks: spgg.org.sg/perks','','#SPGG #SPAlumni #SingaporePolytechnic #MemberPerks #GetConnectedStayConnected');
   if(k==='fb')return L('🎉 New SPGG member perk!','',`We're happy to welcome ${n} as an SPGG merchant partner. SPGG members enjoy ${o}.`,'',`How to redeem: ${V.r||'Show your SPGG membership card.'}`,V.a?`Where: ${V.a}`:null,V.v?`Valid till: ${V.v}`:null,'','Not a member yet? Join SPGG to enjoy this and many other perks: spgg.org.sg','','#SPGG #SPAlumni #MemberPerks');
   if(k==='tg')return L(`New member perk: ${o} at ${n}.`,V.r||'Show your SPGG membership card to redeem.',V.v?`Valid till ${V.v}.`:null,'Details: spgg.org.sg/perks');
@@ -1154,22 +1162,30 @@ function renderChk(){const p=promoP,pr=(p&&p.promo)||{};
 async function savePromo(k,val){if(!DB||!promoP)return;const pr={...(promoP.promo||{})};pr[k]=val;
   try{await DB.doc('partners/'+promoP.id).update({promo:pr,updatedAt:new Date().toISOString()});const q=byId(promoP.id);if(q)promoP=q}catch(e){toast(e?.code==='invalid_argument'?'You need edit access to change this.':'Couldn’t save. Please try again.')}}
 function openPromo(p){
-  promoP=p;prCapEd={};prCapK='ig';prImg=prImgs[p.id]||null;const a=cur(p)||{};
-  const code=(String(a.terms||'').match(/code\s+([A-Z0-9]{4,})/i)||[])[1];
-  $('#prT').textContent=`Promotion kit · ${p.name}`;$('#prH').value='New member perk';$('#prN').value=p.name||'';$('#prO').value=a.offer||'';
-  $('#prR').value=`Show your SPGG membership card${code?` or use code ${code} online`:''}.`;$('#prA').value=p.address||'';$('#prV').value=a.end?fmt(a.end):'';$('#prF').value='Exclusive for SPGG members · spgg.org.sg/perks';
-  $('#prIn').textContent=prImg?'Merchant image added':'Merchant logo or photo (optional)';$('#prIx').hidden=!prImg;$('#prDs').textContent='';
+  promoP=p;prCapEd={};prCapK='ig';const a=cur(p)||{};prImgs[p.id]=prImgs[p.id]||{photos:[]};
+  const code=(String(a.terms||'').match(/code\s+([A-Z0-9]{4,})/i)||[])[1],wa=p.phone||p.officePhone||'',em=p.email||p.publicEmail||'';
+  $('#prT').textContent=`Promotion kit · ${p.name}`;$('#prH').value='- EXCLUSIVE -';$('#prS').value='PRIVILEGE FOR SPGG MEMBERS';$('#prN').value=p.name||'';
+  $('#prIntro').value=`SPGG Members can now enjoy the following privilege at ${p.name||''}:`;
+  $('#prO').value=String(a.offer||'').split(/;\s*/).map(s=>s.trim()).filter(Boolean).map(s=>s[0].toUpperCase()+s.slice(1)).join('\n');
+  $('#prE').value=(wa||em)?`For enquiries, please ${wa?`WhatsApp ${wa} (${p.name})`:''}${wa&&em?' or ':''}${em?`email ${em}`:''}`:'';
+  $('#prU').value='https://www.spgg.org.sg/perks';$('#prCol').value='#29abe2';
+  $('#prR').value=`Show your SPGG membership card${code?` or use code ${code} online`:''}.`;$('#prA').value=p.address||'';$('#prV').value=a.end?fmt(a.end):'';
+  prImgLabels();$('#prDs').textContent='';
   if(!LOGO.src){const lg=document.querySelector('.logo.l');if(lg)LOGO.src=lg.src}
-  showCap();renderChk();$('#pr').showModal();LOGO.complete?drawArt():LOGO.onload=drawArt;drawArt();
+  showCap();renderChk();$('#pr').showModal();if(!LOGO.complete)LOGO.onload=drawArt;drawArt();
 }
+function prImgLabels(){const I=prImgs[promoP.id]||{photos:[]};$('#prLn').textContent=I.logo?'Merchant logo added':'Merchant logo (for the circle)';$('#prLx').hidden=!I.logo;$('#prPn').textContent=I.photos.length?`${I.photos.length} photo${I.photos.length>1?'s':''} added`:'Photos (up to 3)';$('#prPx').hidden=!I.photos.length}
+const readImg=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(f)});
+$('#prL').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{prImgs[promoP.id].logo=await readImg(f);prImgLabels();drawArt()}catch(x){toast('Couldn’t read that image.')}});
+$('#prLx').onclick=()=>{delete prImgs[promoP.id].logo;prImgLabels();drawArt()};
+$('#prP').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;try{const I=prImgs[promoP.id];for(const f of fs)I.photos.push(await readImg(f));I.photos=I.photos.slice(-3);prImgLabels();drawArt()}catch(x){toast('Couldn’t read one of the images.')}});
+$('#prPx').onclick=()=>{prImgs[promoP.id].photos=[];prImgLabels();drawArt()};
 $$('#prFmt button').forEach(b=>b.onclick=()=>{prFmt=b.dataset.fmt;$$('#prFmt button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawArt()});
-['prH','prN','prO','prR','prA','prV','prF','prK'].forEach(id=>$('#'+id).addEventListener('input',()=>{drawArt();if(prCapEd[prCapK]===undefined)$('#prCap').value=capText(prCapK)}));
-$('#prK').addEventListener('change',drawArt);
+['prH','prS','prN','prIntro','prO','prE','prU','prCol','prR','prA','prV'].forEach(id=>$('#'+id).addEventListener('input',()=>{drawArt();if(prCapEd[prCapK]===undefined)$('#prCap').value=capText(prCapK)}));
+
 $$('#prCh button').forEach(b=>b.onclick=()=>{prCapK=b.dataset.cap;showCap()});
 $('#prCap').addEventListener('input',()=>{prCapEd[prCapK]=$('#prCap').value});
 $('#prCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#prCap').value);toast('Caption copied!')}catch(e){$('#prCap').select();toast('Press Ctrl+C (or ⌘C) to copy the selected text.')}};
-$('#prI').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{prImg=im;prImgs[promoP.id]=im;$('#prIn').textContent='Merchant image added';$('#prIx').hidden=false;drawArt()};im.src=r.result};r.readAsDataURL(f);e.target.value=''});
-$('#prIx').onclick=()=>{prImg=null;delete prImgs[promoP.id];$('#prIn').textContent='Merchant logo or photo (optional)';$('#prIx').hidden=true;drawArt()};
 $('#prDl').onclick=async()=>{
   const dl=await claude.use('downloads').catch(()=>null);if(!dl){exMsg('#prDs','Downloads aren’t available in this view.',true);return}
   await drawArt();const [, ,lab]=FMT[prFmt],nm=`${String($('#prN').value||'SPGG').replace(/[^\p{L}\p{N} ._-]+/gu,'').trim()||'SPGG'} - ${lab}.png`;
