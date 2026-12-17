@@ -240,6 +240,9 @@ label.fl{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:6
 .df .sp{flex:1}
 .del{color:var(--red)}
 #prLx[hidden],#prPx[hidden]{display:none}
+.sliders{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:12px;background:var(--soft)}
+.sl{display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:600;color:var(--mute)}.sl span{display:flex;justify-content:space-between}.sl b{color:var(--ink)}
+.sl input{width:100%;accent-color:#bc2025;min-height:32px}
 .prs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.prc{font-size:13px;padding:3px 10px;border-radius:999px;border:1.5px dashed var(--line);color:var(--mute)}.prc.on{border:1.5px solid var(--redbg);background:var(--pink);color:var(--red);font-weight:600}
 .prg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:760px){.prg{grid-template-columns:1fr}}
@@ -492,6 +495,12 @@ details.two .f{margin-top:10px}
           <label class="fl w">QR code link<input id="prU" maxlength="200"></label>
           <div class="w file"><span id="prLn">Merchant logo</span><span style="flex:1"></span><label class="btn" style="cursor:pointer">Choose<input type="file" accept="image/png,image/jpeg,image/webp" id="prL" hidden></label><button type="button" class="btn" id="prLx" hidden>Remove</button></div>
           <div class="w file"><span id="prPn">Photos (up to 3)</span><span style="flex:1"></span><label class="btn" style="cursor:pointer">Choose<input type="file" accept="image/png,image/jpeg,image/webp" id="prP" multiple hidden></label><button type="button" class="btn" id="prPx" hidden>Remove</button></div>
+          <div class="w sliders">
+            <label class="sl"><span>Logo size <b id="prZLv">100%</b></span><input type="range" id="prZL" min="40" max="160" step="5" value="100"></label>
+            <label class="sl"><span>Photo size <b id="prZPv">100%</b></span><input type="range" id="prZP" min="40" max="160" step="5" value="100"></label>
+            <label class="sl"><span>Text size <b id="prZTv">100%</b></span><input type="range" id="prZT" min="70" max="150" step="5" value="100"></label>
+            <button type="button" class="linkbtn" id="prZR">Reset sizes</button>
+          </div>
         </div>
         <h3 style="margin-top:18px">For captions</h3>
         <div class="f">
@@ -1105,7 +1114,7 @@ function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);
 function cover(c,im,x,y,w,h){const s=Math.max(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.drawImage(im,x+(w-dw)/2,y+(h-dh)/2,dw,dh);c.restore()}
 function contain(c,im,x,y,w,h){const s=Math.min(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s;c.drawImage(im,x+(w-dw)/2,y+(h-dh)/2,dw,dh)}
 let QRL=null;function loadQR(){if(window.qrcode)return Promise.resolve();if(QRL)return QRL;QRL=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';s.onload=()=>res();s.onerror=()=>{QRL=null;rej()};document.head.appendChild(s)});return QRL}
-function prVals(){const g=id=>$('#'+id).value.trim();return {h:g('prH'),s:g('prS'),n:g('prN'),i:g('prIntro'),o:g('prO'),e:g('prE'),url:g('prU'),r:g('prR'),a:g('prA'),v:g('prV')}}
+function prVals(){const g=id=>$('#'+id).value.trim();return {h:g('prH'),s:g('prS'),n:g('prN'),i:g('prIntro'),o:g('prO'),e:g('prE'),url:g('prU'),zl:+$('#prZL').value/100,zp:+$('#prZP').value/100,zt:+$('#prZT').value/100,r:g('prR'),a:g('prA'),v:g('prV')}}
 let drawSeq=0;
 async function drawArt(){
   const seq=++drawSeq;
@@ -1120,12 +1129,13 @@ async function drawArt(){
   const build=s=>{const B=[];const txt=(font,lines,lh,color,align,extra)=>({type:'text',font,lines,lh,color,align,h:lines.length*lh,...extra});
     if(V.h){c.font=`${100*s}px ${TF}`;B.push(txt(c.font,wrapT(c,V.h,tw),112*s,'#1d1c1a','center'));B.push({gap:24*s})}
     if(V.s){c.font=`${52*s}px ${TF}`;B.push(txt(c.font,wrapT(c,V.s,tw),62*s,'#1d1c1a','center'));B.push({gap:44*s})}
-    if(IM.logo)B.push({type:'mlogo',h:380*s});else if(V.n){c.font=`${72*s}px ${TF}`;B.push(txt(c.font,wrapT(c,V.n,tw*.9),84*s,'#bc2025','center'))}
+    if(IM.logo)B.push({type:'mlogo',h:380*s*V.zl});else if(V.n){c.font=`${72*s}px ${TF}`;B.push(txt(c.font,wrapT(c,V.n,tw*.9),84*s,'#bc2025','center'))}
     B.push({gap:50*s});
-    if(V.i){c.font=`400 ${30*s}px ${PF}`;B.push(txt(c.font,wrapT(c,V.i,tw),46*s,'#1d1c1a','left'));B.push({gap:22*s})}
-    if(offers.length){c.font=`600 ${31*s}px ${PF}`;const nw=c.measureText('9. ').width,L=[];offers.forEach((o,k)=>wrapT(c,o,tw-40*s-nw).forEach((l,j)=>L.push({num:j?'':`${k+1}.`,l})));B.push({type:'list',font:c.font,lines:L,lh:46*s,nw,ind:40*s,h:L.length*46*s});B.push({gap:30*s})}
-    if(V.e){c.font=`400 ${30*s}px ${PF}`;B.push(txt(c.font,wrapT(c,V.e,tw),50*s,'#1d1c1a','left'));B.push({gap:40*s})}
-    if(photos.length){const gx=16*s,aw=PW-20*u-gx*(photos.length-1),ar=photos.reduce((a,im)=>a+im.naturalWidth/im.naturalHeight,0);B.push({type:'photos',h:Math.min(aw/ar,560*s),gx});B.push({gap:44*s})}
+    const ts=s*V.zt;
+    if(V.i){c.font=`400 ${30*ts}px ${PF}`;B.push(txt(c.font,wrapT(c,V.i,tw),46*ts,'#1d1c1a','left'));B.push({gap:22*s})}
+    if(offers.length){c.font=`600 ${31*ts}px ${PF}`;const nw=c.measureText('9. ').width,L=[];offers.forEach((o,k)=>wrapT(c,o,tw-40*s-nw).forEach((l,j)=>L.push({num:j?'':`${k+1}.`,l})));B.push({type:'list',font:c.font,lines:L,lh:46*ts,nw,ind:40*s,h:L.length*46*ts});B.push({gap:30*s})}
+    if(V.e){c.font=`400 ${30*ts}px ${PF}`;B.push(txt(c.font,wrapT(c,V.e,tw),50*ts,'#1d1c1a','left'));B.push({gap:40*s})}
+    if(photos.length){const gx=16*s,aw=PW-20*u-gx*(photos.length-1),ar=photos.reduce((a,im)=>a+im.naturalWidth/im.naturalHeight,0);B.push({type:'photos',h:Math.min(aw/ar,400*s*V.zp),gx});B.push({gap:44*s})}
     B.push({type:'qr',h:150*s,s});B.push({gap:22*s});B.push({type:'logo',h:88*s});
     return B};
   const avail=PH-2*Math.max(60*u,PH*.05);let s=u,B,tot;
@@ -1165,12 +1175,15 @@ function openPromo(p){
   $('#prIntro').value=`SPGG Members can now enjoy the following privilege at ${p.name||''}:`;
   $('#prO').value=String(a.offer||'').split(/;\s*/).map(s=>s.trim()).filter(Boolean).map(s=>s[0].toUpperCase()+s.slice(1)).join('\n');
   $('#prE').value=(wa||em)?`For enquiries, please ${wa?`WhatsApp ${wa} (${p.name})`:''}${wa&&em?' or ':''}${em?`email ${em}`:''}`:'';
-  $('#prU').value='https://www.spgg.org.sg/perks';
+  $('#prU').value='https://www.spgg.org.sg/perks';['prZL','prZP','prZT'].forEach(i=>$('#'+i).value=100);prZLab();
   $('#prR').value=`Show your SPGG membership card${code?` or use code ${code} online`:''}.`;$('#prA').value=p.address||'';$('#prV').value=a.end?fmt(a.end):'';
   prImgLabels();$('#prDs').textContent='';
   if(!LOGO.src){const lg=document.querySelector('.logo.l');if(lg)LOGO.src=lg.src}
   showCap();renderChk();$('#pr').showModal();if(!LOGO.complete)LOGO.onload=drawArt;drawArt();
 }
+function prZLab(){[['prZL','prZLv'],['prZP','prZPv'],['prZT','prZTv']].forEach(([i,o])=>$('#'+o).textContent=$('#'+i).value+'%')}
+$('#prZR').onclick=()=>{['prZL','prZP','prZT'].forEach(i=>$('#'+i).value=100);prZLab();drawArt()};
+['prZL','prZP','prZT'].forEach(i=>$('#'+i).addEventListener('input',prZLab));
 function prImgLabels(){const I=prImgs[promoP.id]||{photos:[]};$('#prLn').textContent=I.logo?'Merchant logo added':'Merchant logo';$('#prLx').hidden=!I.logo;$('#prPn').textContent=I.photos.length?`${I.photos.length} photo${I.photos.length>1?'s':''} added`:'Photos (up to 3)';$('#prPx').hidden=!I.photos.length}
 const readImg=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(f)});
 $('#prL').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{prImgs[promoP.id].logo=await readImg(f);prImgLabels();drawArt()}catch(x){toast('Couldn’t read that image.')}});
@@ -1178,7 +1191,7 @@ $('#prLx').onclick=()=>{delete prImgs[promoP.id].logo;prImgLabels();drawArt()};
 $('#prP').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;try{const I=prImgs[promoP.id];for(const f of fs)I.photos.push(await readImg(f));I.photos=I.photos.slice(-3);prImgLabels();drawArt()}catch(x){toast('Couldn’t read one of the images.')}});
 $('#prPx').onclick=()=>{prImgs[promoP.id].photos=[];prImgLabels();drawArt()};
 $$('#prFmt button').forEach(b=>b.onclick=()=>{prFmt=b.dataset.fmt;$$('#prFmt button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawArt()});
-['prH','prS','prN','prIntro','prO','prE','prU','prR','prA','prV'].forEach(id=>$('#'+id).addEventListener('input',()=>{drawArt();if(prCapEd[prCapK]===undefined)$('#prCap').value=capText(prCapK)}));
+['prH','prS','prN','prIntro','prO','prE','prU','prZL','prZP','prZT','prR','prA','prV'].forEach(id=>$('#'+id).addEventListener('input',()=>{drawArt();if(prCapEd[prCapK]===undefined)$('#prCap').value=capText(prCapK)}));
 
 $$('#prCh button').forEach(b=>b.onclick=()=>{prCapK=b.dataset.cap;showCap()});
 $('#prCap').addEventListener('input',()=>{prCapEd[prCapK]=$('#prCap').value});
