@@ -490,8 +490,7 @@ details.two .f{margin-top:10px}
           <label class="fl w"><span>Offers <small style="font-weight:500">(one per line, numbered on the poster)</small></span><textarea id="prO" maxlength="400" style="min-height:76px"></textarea></label>
           <label class="fl w">Enquiries<textarea id="prE" maxlength="300" style="min-height:64px"></textarea></label>
           <label class="fl w">QR code link<input id="prU" maxlength="200"></label>
-          <label class="fl">Logo circle colour<input id="prCol" type="color" style="padding:4px;height:44px"></label>
-          <div class="w file"><span id="prLn">Merchant logo (for the circle)</span><span style="flex:1"></span><label class="btn" style="cursor:pointer">Choose<input type="file" accept="image/png,image/jpeg,image/webp" id="prL" hidden></label><button type="button" class="btn" id="prLx" hidden>Remove</button></div>
+          <div class="w file"><span id="prLn">Merchant logo</span><span style="flex:1"></span><label class="btn" style="cursor:pointer">Choose<input type="file" accept="image/png,image/jpeg,image/webp" id="prL" hidden></label><button type="button" class="btn" id="prLx" hidden>Remove</button></div>
           <div class="w file"><span id="prPn">Photos (up to 3)</span><span style="flex:1"></span><label class="btn" style="cursor:pointer">Choose<input type="file" accept="image/png,image/jpeg,image/webp" id="prP" multiple hidden></label><button type="button" class="btn" id="prPx" hidden>Remove</button></div>
         </div>
         <h3 style="margin-top:18px">For captions</h3>
@@ -1106,7 +1105,7 @@ function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);
 function cover(c,im,x,y,w,h){const s=Math.max(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.drawImage(im,x+(w-dw)/2,y+(h-dh)/2,dw,dh);c.restore()}
 function contain(c,im,x,y,w,h){const s=Math.min(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s;c.drawImage(im,x+(w-dw)/2,y+(h-dh)/2,dw,dh)}
 let QRL=null;function loadQR(){if(window.qrcode)return Promise.resolve();if(QRL)return QRL;QRL=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';s.onload=()=>res();s.onerror=()=>{QRL=null;rej()};document.head.appendChild(s)});return QRL}
-function prVals(){const g=id=>$('#'+id).value.trim();return {h:g('prH'),s:g('prS'),n:g('prN'),i:g('prIntro'),o:g('prO'),e:g('prE'),url:g('prU'),col:$('#prCol').value||'#bc2025',r:g('prR'),a:g('prA'),v:g('prV')}}
+function prVals(){const g=id=>$('#'+id).value.trim();return {h:g('prH'),s:g('prS'),n:g('prN'),i:g('prIntro'),o:g('prO'),e:g('prE'),url:g('prU'),r:g('prR'),a:g('prA'),v:g('prV')}}
 let drawSeq=0;
 async function drawArt(){
   const seq=++drawSeq;
@@ -1121,11 +1120,12 @@ async function drawArt(){
   const build=s=>{const B=[];const txt=(font,lines,lh,color,align,extra)=>({type:'text',font,lines,lh,color,align,h:lines.length*lh,...extra});
     if(V.h){c.font=`${100*s}px ${TF}`;B.push(txt(c.font,wrapT(c,V.h,tw),112*s,'#1d1c1a','center'));B.push({gap:24*s})}
     if(V.s){c.font=`${52*s}px ${TF}`;B.push(txt(c.font,wrapT(c,V.s,tw),62*s,'#1d1c1a','center'));B.push({gap:44*s})}
-    B.push({type:'circle',h:380*s,r:190*s});B.push({gap:50*s});
+    if(IM.logo)B.push({type:'mlogo',h:380*s});else if(V.n){c.font=`${72*s}px ${TF}`;B.push(txt(c.font,wrapT(c,V.n,tw*.9),84*s,'#bc2025','center'))}
+    B.push({gap:50*s});
     if(V.i){c.font=`400 ${30*s}px ${PF}`;B.push(txt(c.font,wrapT(c,V.i,tw),46*s,'#1d1c1a','left'));B.push({gap:22*s})}
     if(offers.length){c.font=`600 ${31*s}px ${PF}`;const nw=c.measureText('9. ').width,L=[];offers.forEach((o,k)=>wrapT(c,o,tw-40*s-nw).forEach((l,j)=>L.push({num:j?'':`${k+1}.`,l})));B.push({type:'list',font:c.font,lines:L,lh:46*s,nw,ind:40*s,h:L.length*46*s});B.push({gap:30*s})}
     if(V.e){c.font=`400 ${30*s}px ${PF}`;B.push(txt(c.font,wrapT(c,V.e,tw),50*s,'#1d1c1a','left'));B.push({gap:40*s})}
-    if(photos.length){B.push({type:'photos',h:400*s});B.push({gap:44*s})}
+    if(photos.length){const gx=16*s,aw=PW-20*u-gx*(photos.length-1),ar=photos.reduce((a,im)=>a+im.naturalWidth/im.naturalHeight,0);B.push({type:'photos',h:Math.min(aw/ar,560*s),gx});B.push({gap:44*s})}
     B.push({type:'qr',h:150*s,s});B.push({gap:22*s});B.push({type:'logo',h:88*s});
     return B};
   const avail=PH-2*Math.max(60*u,PH*.05);let s=u,B,tot;
@@ -1136,11 +1136,8 @@ async function drawArt(){
     if(b.gap){y+=b.gap*gf;continue}
     if(b.type==='text'){c.font=b.font;c.fillStyle=b.color;c.textAlign=b.align;b.lines.forEach((l,k)=>c.fillText(l,b.align==='center'?W/2:tx,y+k*b.lh+(b.lh-parseFloat(b.font.match(/([\d.]+)px/)[1])*1.15)/2));c.textAlign='left'}
     else if(b.type==='list'){c.font=b.font;c.fillStyle='#bc2025';b.lines.forEach((x,k)=>{const yy=y+k*b.lh;if(x.num)c.fillText(x.num,tx+b.ind,yy);c.fillText(x.l,tx+b.ind+b.nw,yy)})}
-    else if(b.type==='circle'){const cx=W/2,cy=y+b.r;c.save();c.beginPath();c.arc(cx,cy,b.r,0,Math.PI*2);c.fillStyle='#fff';c.fill();c.lineWidth=Math.max(2,3*s);c.strokeStyle=V.col;c.stroke();c.clip();
-      if(IM.logo)contain(c,IM.logo,cx-b.r*.82,cy-b.r*.82,b.r*1.64,b.r*1.64);
-      else{const nm=V.n||'Merchant';let fs=b.r*.34;c.font=`${fs}px ${TF}`;let L=wrapT(c,nm,b.r*1.5);while((L.length>3||L.some(l=>c.measureText(l).width>b.r*1.6))&&fs>b.r*.12){fs-=2;c.font=`${fs}px ${TF}`;L=wrapT(c,nm,b.r*1.5)}c.fillStyle=V.col;c.textAlign='center';L.forEach((l,k)=>c.fillText(l,cx,cy-L.length*fs*1.1/2+k*fs*1.1));c.textAlign='left'}
-      c.restore()}
-    else if(b.type==='photos'){const gx=16*s,n=photos.length,pw=(PW-20*u-gx*(n-1))/n,px=PX+10*u;photos.forEach((im,k)=>cover(c,im,px+k*(pw+gx),y,pw,b.h))}
+    else if(b.type==='mlogo'){const im=IM.logo,ar=im.naturalWidth/im.naturalHeight,mh=b.h,mw=Math.min(tw,mh*ar),dh=mw/ar;c.drawImage(im,W/2-mw/2,y+(mh-dh)/2,mw,dh)}
+    else if(b.type==='photos'){const ws=photos.map(im=>b.h*im.naturalWidth/im.naturalHeight),tot=ws.reduce((a,w)=>a+w,0)+b.gx*(photos.length-1);let x=W/2-tot/2;photos.forEach((im,k)=>{c.drawImage(im,x,y,ws[k],b.h);x+=ws[k]+b.gx})}
     else if(b.type==='qr'){const q=b.h,s2=b.s;c.font=`400 ${34*s2}px ${PF}`;const t1='Scan for more information, or visit',t2=V.url||'https://www.spgg.org.sg/perks',tw2=Math.max(c.measureText(t1).width,c.measureText(t2).width),gap=34*s2,rowW=Math.min(q+gap+tw2,PW-40*u),x0=W/2-rowW/2;
       if(window.qrcode&&t2){try{const qr=qrcode(0,'M');qr.addData(t2);qr.make();const n=qr.getModuleCount(),cs=q/n;c.fillStyle='#000';for(let r=0;r<n;r++)for(let cc=0;cc<n;cc++)if(qr.isDark(r,cc))c.fillRect(x0+cc*cs,y+r*cs,Math.ceil(cs),Math.ceil(cs))}catch(e){}}
       c.fillStyle='#1d1c1a';c.fillText(t1,x0+q+gap,y+q/2-40*s2);c.fillText(t2,x0+q+gap,y+q/2+4*s2)}
@@ -1168,20 +1165,20 @@ function openPromo(p){
   $('#prIntro').value=`SPGG Members can now enjoy the following privilege at ${p.name||''}:`;
   $('#prO').value=String(a.offer||'').split(/;\s*/).map(s=>s.trim()).filter(Boolean).map(s=>s[0].toUpperCase()+s.slice(1)).join('\n');
   $('#prE').value=(wa||em)?`For enquiries, please ${wa?`WhatsApp ${wa} (${p.name})`:''}${wa&&em?' or ':''}${em?`email ${em}`:''}`:'';
-  $('#prU').value='https://www.spgg.org.sg/perks';$('#prCol').value='#29abe2';
+  $('#prU').value='https://www.spgg.org.sg/perks';
   $('#prR').value=`Show your SPGG membership card${code?` or use code ${code} online`:''}.`;$('#prA').value=p.address||'';$('#prV').value=a.end?fmt(a.end):'';
   prImgLabels();$('#prDs').textContent='';
   if(!LOGO.src){const lg=document.querySelector('.logo.l');if(lg)LOGO.src=lg.src}
   showCap();renderChk();$('#pr').showModal();if(!LOGO.complete)LOGO.onload=drawArt;drawArt();
 }
-function prImgLabels(){const I=prImgs[promoP.id]||{photos:[]};$('#prLn').textContent=I.logo?'Merchant logo added':'Merchant logo (for the circle)';$('#prLx').hidden=!I.logo;$('#prPn').textContent=I.photos.length?`${I.photos.length} photo${I.photos.length>1?'s':''} added`:'Photos (up to 3)';$('#prPx').hidden=!I.photos.length}
+function prImgLabels(){const I=prImgs[promoP.id]||{photos:[]};$('#prLn').textContent=I.logo?'Merchant logo added':'Merchant logo';$('#prLx').hidden=!I.logo;$('#prPn').textContent=I.photos.length?`${I.photos.length} photo${I.photos.length>1?'s':''} added`:'Photos (up to 3)';$('#prPx').hidden=!I.photos.length}
 const readImg=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(f)});
 $('#prL').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{prImgs[promoP.id].logo=await readImg(f);prImgLabels();drawArt()}catch(x){toast('Couldn’t read that image.')}});
 $('#prLx').onclick=()=>{delete prImgs[promoP.id].logo;prImgLabels();drawArt()};
 $('#prP').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;try{const I=prImgs[promoP.id];for(const f of fs)I.photos.push(await readImg(f));I.photos=I.photos.slice(-3);prImgLabels();drawArt()}catch(x){toast('Couldn’t read one of the images.')}});
 $('#prPx').onclick=()=>{prImgs[promoP.id].photos=[];prImgLabels();drawArt()};
 $$('#prFmt button').forEach(b=>b.onclick=()=>{prFmt=b.dataset.fmt;$$('#prFmt button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawArt()});
-['prH','prS','prN','prIntro','prO','prE','prU','prCol','prR','prA','prV'].forEach(id=>$('#'+id).addEventListener('input',()=>{drawArt();if(prCapEd[prCapK]===undefined)$('#prCap').value=capText(prCapK)}));
+['prH','prS','prN','prIntro','prO','prE','prU','prR','prA','prV'].forEach(id=>$('#'+id).addEventListener('input',()=>{drawArt();if(prCapEd[prCapK]===undefined)$('#prCap').value=capText(prCapK)}));
 
 $$('#prCh button').forEach(b=>b.onclick=()=>{prCapK=b.dataset.cap;showCap()});
 $('#prCap').addEventListener('input',()=>{prCapEd[prCapK]=$('#prCap').value});
